@@ -15,6 +15,9 @@ Les personnages de la chaîne (Spatulino, Croissantino, Mamma Pantoufla, Melonzo
 
 ## Modes
 
+- **Quiz de l'école** : 10 questions de culture générale posées par le prof Mattarello (les mêmes que dans les vidéos, et bien d'autres). Trois élèves proposent chacun une réponse : touche la bonne avant la fin du temps. Le record est gardé sur l'appareil.
+- **Les différences** : deux images (parc, plage ou classe), des différences à toucher avant la fin du chrono. Chaque niveau est plus dur que le précédent : plus d'objets, plus de différences, des changements plus discrets (yeux, chaussures, nombre de pétales, heure de l'horloge…) et moins de temps. Une erreur coûte 3 secondes, un indice par niveau. Le jeu reprend au dernier niveau atteint.
+
 - **Rapide** (bouton JOUER) : toi contre 3 bots.
 - **Entre amis** : jusqu'à 4 joueurs sur un clavier (ou J1 au joystick tactile sur téléphone), les places vides peuvent être des bots.
 - **En ligne** : un joueur crée une partie et envoie le code de 4 lettres, les autres le tapent dans l'onglet « En ligne ». Pas besoin de compte. Le téléphone ou l'ordinateur de l'hôte fait tourner la partie.
@@ -38,7 +41,7 @@ En partie rapide, J1 peut aussi jouer avec les flèches et Entrée.
 
 ## Statistiques (Google Analytics)
 
-Le jeu envoie quelques événements pour savoir ce qui plaît : `play` (type de partie, perso), `match_end` (résultat, place, K.O., durée), `rematch`, `daily_done`, `unlock`, `share`, `channel_click`, `online_create`, `online_join`, `open_party`, `open_online`.
+Le jeu envoie quelques événements pour savoir ce qui plaît : `play` (type de partie, perso), `match_end` (résultat, place, K.O., durée), `rematch`, `daily_done`, `unlock`, `share`, `channel_click`, `online_create`, `online_join`, `open_party`, `open_online`, `quiz_start`, `quiz_end` (score), `diff_start`, `diff_win`, `diff_lose` (niveau).
 
 ## Technique
 

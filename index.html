@@ -219,6 +219,44 @@ body.ended .pad, body.ended .gamebar{display:none!important}
 .yt:focus-visible{outline:3px solid var(--cream); outline-offset:2px}
 .homefoot .mini{padding:9px 12px}
 
+/* Quiz + Différences (two calm modes next to the fight) */
+.games{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+.games .modebtn{padding:13px 8px; font-size:16px; border-color:var(--gold); background:linear-gradient(135deg,#3a2a12,#2b1d19)}
+.games .modebtn small{font-size:12px}
+section.mode{display:flex; flex-direction:column; gap:12px}
+.topbar .mstat{margin-left:auto; font-weight:900; color:var(--cream); white-space:nowrap}
+section.mode .topbar .mini{white-space:nowrap}
+section.mode .topbar h2{font-size:clamp(17px,4.4vw,28px); white-space:nowrap}
+.mstage{position:relative; background:#2b1d19; border:2px solid var(--line); border-radius:18px; overflow:hidden}
+.mstage canvas{display:block; width:100%; aspect-ratio:900/520}
+.tbar{position:absolute; left:0; right:0; bottom:0; height:8px; background:#00000066}
+.tbar i{display:block; height:100%; width:100%; background:var(--gold); transition:background .3s}
+.qtext{margin:0; text-align:center; font-family:var(--display); font-weight:400; font-size:clamp(20px,4.6vw,30px); line-height:1.15; text-wrap:balance}
+.qans{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.qbtn{display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 6px; border-radius:14px; border:3px solid #1c1311; background:#fffdf3; color:#1b2a6b;
+  font-family:var(--body); font-weight:900; font-size:clamp(15px,3.6vw,20px); cursor:pointer; box-shadow:0 4px 0 #00000055; line-height:1.1; text-wrap:balance}
+.qbtn .n{display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#111; color:#fff; font-size:16px}
+.qbtn:hover:not(:disabled){transform:translateY(-2px)} .qbtn:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+.qbtn:disabled{cursor:default}
+.qbtn.ok{background:#46a957; color:#fff; border-color:#1d5a25} .qbtn.bad{background:#e8402c; color:#fff; border-color:#8f2216} .qbtn.dim{opacity:.5}
+.qfeed{display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center; background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:12px}
+.qfeed p{margin:0; font-weight:700; max-width:52ch} .qfeed b{font-family:var(--display); font-weight:400; font-size:20px}
+.mend{display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center; background:var(--panel); border:3px solid var(--gold); border-radius:20px; padding:18px 16px}
+.mend h3{font-family:var(--display); font-weight:400; font-size:clamp(22px,5vw,34px); margin:0; color:var(--gold)}
+.mend p{margin:0; font-weight:700}
+.sheet{position:fixed; left:50%; bottom:max(14px, env(safe-area-inset-bottom,0px)); transform:translateX(-50%); width:min(520px, calc(100% - 24px)); z-index:40; box-shadow:0 20px 50px #000c}
+.dhud{display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-weight:900}
+.dhud > span{background:var(--panel); border:2px solid var(--line); border-radius:999px; padding:6px 12px}
+.dhud #diffTime.low{background:var(--tomato); border-color:#8f2216}
+.dhud .mini{margin-left:auto}
+.dpair{display:grid; grid-template-columns:1fr; gap:10px}
+@media (min-width:760px){ .dpair{grid-template-columns:1fr 1fr} }
+.dimg{position:relative; border:3px solid #fff; border-radius:16px; overflow:hidden; box-shadow:0 0 0 2px #1c1311}
+.dimg canvas{display:block; width:100%; aspect-ratio:3/2; cursor:crosshair; touch-action:manipulation}
+.dimg b{position:absolute; left:8px; top:8px; width:30px; height:30px; display:grid; place-items:center; border-radius:50%; background:#111; color:#fff; border:2px solid #fff; pointer-events:none}
+.shake{animation:shk .3s}
+@keyframes shk{20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)}}
+
 /* Custom game screen */
 .topbar{display:flex; align-items:center; gap:12px}
 .topbar h2{font-family:var(--display); font-weight:400; font-size:clamp(20px,5vw,28px); margin:0; color:var(--gold)}
@@ -269,6 +307,10 @@ body.touchui #home{padding-block:2px}
       </div>
     </div>
     <button class="btn red play" id="playBtn">▶ JOUER</button>
+    <div class="games">
+      <button class="modebtn" id="quizBtn">🧠 Quiz de l'école<small id="quizBtnInfo">10 questions de Mattarello</small></button>
+      <button class="modebtn" id="diffBtn">🔍 Les différences<small id="diffBtnInfo">de plus en plus dur</small></button>
+    </div>
     <p class="hstats" id="homeStats"></p>
     <div class="daily" id="daily">
       <div class="dtext"><b>🎯 Défi du jour</b><span id="dailyText"></span><small id="dailyInfo"></small></div>
@@ -376,6 +418,40 @@ body.touchui #home{padding-block:2px}
       <div><h3>Dangers</h3><p>L'enclume écrase tout sous son ombre rouge. Hors de l'arène, tu perds des PV. En Pizza Bomba, refile la pizza avant qu'elle explose.</p></div>
     </section>
     <p class="tag foot" style="font-size:12px">Touches pour clavier AZERTY (sur QWERTY, J1 joue avec W A S D, attaque Q, chambrer X). En ligne, toutes les touches de joueur pilotent ton perso. À la souris : ton perso suit le curseur, A ou clic gauche pour attaquer, clic droit ou Espace pour le dash, E pour la super.</p>
+  </section>
+
+  <section id="quiz" class="mode" hidden aria-label="Quiz de l'école">
+    <div class="topbar"><button class="mini" id="quizBack">← Accueil</button><h2>🧠 Quiz de l'école</h2><span class="mstat" id="quizStat"></span></div>
+    <div id="quizPlay" style="display:flex;flex-direction:column;gap:12px">
+      <div class="mstage"><canvas id="quizCv" aria-hidden="true"></canvas><div class="tbar"><i id="quizBar"></i></div></div>
+      <p class="qtext" id="quizQ"></p>
+      <div class="qans" id="quizAns"></div>
+      <div class="qfeed" id="quizFeed" hidden><p><b id="quizVerdict"></b><br><span id="quizExpl"></span></p><button class="btn red" id="quizNext">Question suivante ▶</button></div>
+    </div>
+    <div class="mend" id="quizEnd" hidden>
+      <div class="medal" id="quizMedal" aria-hidden="true">🏆</div>
+      <h3 id="quizEndTitle"></h3>
+      <p id="quizEndText"></p>
+      <button class="btn red big" id="quizAgain">🔁 Rejouer</button>
+      <div class="row"><button class="mini" id="quizShare">📤 Défier un ami</button><button class="mini" id="quizHome">← Accueil</button></div>
+    </div>
+  </section>
+
+  <section id="diff" class="mode" hidden aria-label="Les différences">
+    <div class="topbar"><button class="mini" id="diffBack">← Accueil</button><h2>🔍 Les différences</h2></div>
+    <div class="dhud"><span id="diffLvl"></span><span id="diffTime"></span><span id="diffFound"></span><button class="mini" id="diffHint">💡 Indice</button></div>
+    <div class="dpair" id="diffPair">
+      <div class="dimg"><canvas id="diffA" aria-label="Image A"></canvas><b>A</b></div>
+      <div class="dimg"><canvas id="diffB" aria-label="Image B"></canvas><b>B</b></div>
+    </div>
+    <p class="tag" style="margin:0">Touche les différences sur l'image A ou sur l'image B. Attention : chaque erreur coûte 3 secondes !</p>
+    <div class="mend sheet" id="diffEnd" hidden>
+      <div class="medal" id="diffMedal" aria-hidden="true">⭐</div>
+      <h3 id="diffEndTitle"></h3>
+      <p id="diffEndText"></p>
+      <button class="btn red big" id="diffGo">Niveau suivant ▶</button>
+      <div class="row"><button class="mini" id="diffShare">📤 Défier un ami</button><button class="mini" id="diffHome">← Accueil</button></div>
+    </div>
   </section>
 
   <section id="game" hidden>
@@ -1741,14 +1817,14 @@ function sprPart(x, im, r, cx, cy, s = 1, sy = 1, rot = 0){
 function drawSprite(x, id, t, o, flip){
   const M = SPR_META[id], im = SPR[id], b = M.r.body, s = M.hU / b[3];
   const hurt = o.hurt > 0, sw = (o.swing || 0) > 0;
-  let ey = hurt ? "closed" : sw ? "angry" : "neutral";
-  if (!hurt && !sw && ((t + id.length*.37) % 3.4) < .13) ey = "closed";
-  const mo = hurt ? "o" : sw ? "wide" : o.moving ? "closed" : "smile";
+  let ey = o.eyes || (hurt ? "closed" : sw ? "angry" : "neutral");
+  if (!o.eyes && !hurt && !sw && ((t + id.length*.37) % 3.4) < .13) ey = "closed";
+  const mo = o.mouth || (hurt ? "o" : sw ? "wide" : o.moving ? "closed" : "smile");
   x.save(); x.translate(0, 16); x.scale(flip*s, s); x.translate(-b[2]/2, -b[3]);
   x.drawImage(im, b[0], b[1], b[2], b[3], 0, 0, b[2], b[3]);
   sprPart(x, im, M.r["eyes_" + ey], M.eyes[0], M.eyes[1], M.es * 1.2);
   sprPart(x, im, M.r["mouth_" + mo], M.mouth[0], M.mouth[1] + (mo === "wide" ? M.wide : 0), M.ms * 1.1);
-  for (const [n, ax, ay, sc, rot] of M.acc) sprPart(x, im, M.r[n], ax, ay, sc, 1, rot);
+  if (!o.noAcc) for (const [n, ax, ay, sc, rot] of M.acc) sprPart(x, im, M.r[n], ax, ay, sc, 1, rot);
   x.restore();
 }
 function drawSpriteChar(x, id, t, o, flip){
@@ -2532,7 +2608,8 @@ function showLobby(){
 function showHome(){
   restoreOpts(); leaveGameUI();
   if (mode !== "host" || !nr) mode = "local";
-  lobbyEl.hidden = true; homeEl.hidden = false;
+  lobbyEl.hidden = true; homeEl.hidden = false; $("quiz").hidden = true; $("diff").hidden = true; $("diffEnd").hidden = true;
+  if (typeof renderGamesInfo === "function") renderGamesInfo();
   homeIdx = isLocked(CHARS[homeIdx]) && !isLocked(CHARS[myChar]) ? myChar : homeIdx;
   renderHome(); scrollTo(0, 0);
 }
@@ -2697,10 +2774,390 @@ renderOpts();
 buildLobby();
 renderHome();
 let last = performance.now();
+/* ================= Modes calmes : Quiz de l'école + Les différences ================= */
+const KIDS = ["spatulino","croissantino","pantoufla","melonzo","gelatino","lampadino","formaggio","tortellino","peperoncino"];
+const shuffle = (a, r = Math.random) => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const nowS = () => performance.now() / 1000;
+function fitCanvas(c, vw, vh){
+  const w = c.clientWidth; if (!w) return 0;
+  const k = w / vw, pw = Math.round(w*DPR), ph = Math.round(w*vh/vw*DPR);
+  if (c.width !== pw || c.height !== ph){ c.width = pw; c.height = ph; }
+  const x = c.getContext("2d"); x.setTransform(k*DPR, 0, 0, k*DPR, 0, 0); return x;
+}
+function showMode(id){
+  homeEl.hidden = true; lobbyEl.hidden = true;
+  $("quiz").hidden = id !== "quiz"; $("diff").hidden = id !== "diff"; $("diffEnd").hidden = true;
+  initAudio(); scrollTo(0, 0);
+}
+function sayWin(){ [660, 880, 1175].forEach((f, i) => setTimeout(() => tone(f, .14, "square", .06), i*90)); }
+function sayBad(){ tone(220, .25, "sawtooth", .07, .5); }
+function renderGamesInfo(){
+  $("quizBtnInfo").textContent = stats.quizBest ? `Record : ${stats.quizBest}/10` : "10 questions de Mattarello";
+  $("diffBtnInfo").textContent = stats.diffLevel > 1 ? `Continue au niveau ${stats.diffLevel}` : "de plus en plus dur";
+}
+addEventListener("keydown", e => { if (e.code === "Escape" && (!$("quiz").hidden || !$("diff").hidden)) showHome(); });
+
+/* ---------- Quiz de l'école ---------- */
+const QUIZ = [
+  {q:"Quelle est la capitale de l'Italie ?", a:"Rome", w:["Milan","Venise"], e:"🇮🇹", x:"Rome est la capitale de l'Italie."},
+  {q:"Combien de pattes a une araignée ?", a:"8", w:["6","10"], e:"🕷️", x:"Les araignées ont 8 pattes. Les insectes, eux, en ont 6."},
+  {q:"Combien de couleurs a un arc-en-ciel ?", a:"7", w:["5","12"], e:"🌈", x:"On compte 7 couleurs : rouge, orange, jaune, vert, bleu, indigo et violet."},
+  {q:"Quel animal court le plus vite ?", a:"Le guépard", w:["Le lion","Le cheval"], e:"🐆", x:"Le guépard est l'animal le plus rapide sur terre : il dépasse les 100 km/h en pleine course."},
+  {q:"Quel est le plus grand animal du monde ?", a:"La baleine bleue", w:["L'éléphant","La girafe"], e:"🌍", x:"La baleine bleue est le plus grand animal qui ait jamais existé."},
+  {q:"De quelle couleur est le sang d'une pieuvre ?", a:"Bleu", w:["Rouge","Vert"], e:"🐙", x:"Le sang de la pieuvre est bleu, car il transporte l'oxygène grâce à du cuivre."},
+  {q:"Quel est le seul mammifère qui sait vraiment voler ?", a:"La chauve-souris", w:["L'aigle","L'écureuil volant"], e:"✈️", x:"L'aigle est un oiseau, et l'écureuil volant ne fait que planer."},
+  {q:"Le plus lourd : 1 kg de plumes ou 1 kg de fer ?", a:"Pareil", w:["Le fer","Les plumes"], e:"⚖️", x:"1 kg, c'est toujours 1 kg ! Les plumes prennent juste beaucoup plus de place."},
+  {q:"Le Soleil, c'est quoi ?", a:"Une étoile", w:["Une planète","Du feu"], e:"☀️", x:"Le Soleil est une étoile, l'étoile la plus proche de la Terre."},
+  {q:"Quelle planète est la plus proche du Soleil ?", a:"Mercure", w:["Mars","Vénus"], e:"🪐", x:"Mercure est la planète la plus proche du Soleil."},
+  {q:"Quelle est la plus grande planète du système solaire ?", a:"Jupiter", w:["Saturne","La Terre"], e:"🪐", x:"Jupiter est si grande qu'on pourrait y ranger plus de 1 000 Terre !"},
+  {q:"Combien y a-t-il de minutes dans une heure ?", a:"60", w:["100","30"], e:"⏰", x:"Une heure, c'est 60 minutes."},
+  {q:"Combien de côtés a un triangle ?", a:"3", w:["4","5"], e:"🔺", x:"« Tri » veut dire trois : un triangle a 3 côtés."},
+  {q:"Que fabriquent les abeilles ?", a:"Du miel", w:["Du lait","Du sucre"], e:"🐝", x:"Les abeilles fabriquent le miel avec le nectar des fleurs."},
+  {q:"Combien y a-t-il de mois dans une année ?", a:"12", w:["10","13"], e:"📅", x:"Une année compte 12 mois, de janvier à décembre."},
+  {q:"Bleu + jaune, ça donne quelle couleur ?", a:"Vert", w:["Violet","Orange"], e:"🎨", x:"En mélangeant du bleu et du jaune, on obtient du vert."},
+  {q:"Rouge + blanc, ça donne quelle couleur ?", a:"Rose", w:["Orange","Marron"], e:"🎨", x:"Un peu de blanc dans du rouge, et voilà du rose !"},
+  {q:"Combien font 7 × 8 ?", a:"56", w:["54","64"], e:"✖️", x:"7 × 8 = 56. Astuce : 5, 6, 7, 8 → 56 = 7 × 8 !"},
+  {q:"Combien font 9 + 6 ?", a:"15", w:["14","16"], e:"➕", x:"9 + 6 = 15."},
+  {q:"Quel est le plus grand océan ?", a:"Le Pacifique", w:["L'Atlantique","L'océan Indien"], e:"🌊", x:"L'océan Pacifique est le plus grand océan de la Terre."},
+  {q:"Combien de pattes a un insecte ?", a:"6", w:["8","4"], e:"🐞", x:"Tous les insectes ont 6 pattes."},
+  {q:"Le têtard devient…", a:"Une grenouille", w:["Un poisson","Un serpent"], e:"🐸", x:"Le têtard grandit, perd sa queue et devient une grenouille."},
+  {q:"La chenille devient…", a:"Un papillon", w:["Une abeille","Une coccinelle"], e:"🦋", x:"La chenille fabrique un cocon, puis en sort transformée en papillon."},
+  {q:"Quel est le plus long fleuve de France ?", a:"La Loire", w:["La Seine","Le Rhône"], e:"🏞️", x:"La Loire est le plus long fleuve de France, avec environ 1 000 km."},
+  {q:"Quelle est la capitale de la France ?", a:"Paris", w:["Lyon","Marseille"], e:"🇫🇷", x:"Paris est la capitale de la France."},
+  {q:"Quelle est la capitale de l'Espagne ?", a:"Madrid", w:["Barcelone","Séville"], e:"🇪🇸", x:"Madrid est la capitale de l'Espagne."},
+  {q:"Dans quel pays se trouve la tour Eiffel ?", a:"La France", w:["L'Italie","L'Angleterre"], e:"🗼", x:"La tour Eiffel se trouve à Paris, en France."},
+  {q:"Quel instrument a des touches noires et blanches ?", a:"Le piano", w:["La guitare","La batterie"], e:"🎹", x:"Le piano a des touches blanches et des touches noires."},
+  {q:"Combien de joueurs par équipe sur un terrain de foot ?", a:"11", w:["10","9"], e:"⚽", x:"Au football, chaque équipe a 11 joueurs sur le terrain, gardien compris."},
+  {q:"Quel mammifère pond des œufs ?", a:"L'ornithorynque", w:["Le dauphin","Le kangourou"], e:"🥚", x:"L'ornithorynque est un mammifère… qui pond des œufs !"},
+  {q:"Le dauphin est…", a:"Un mammifère", w:["Un poisson","Un reptile"], e:"🐬", x:"Le dauphin respire de l'air et allaite ses petits : c'est un mammifère."},
+  {q:"Avec quoi la baleine respire-t-elle ?", a:"Des poumons", w:["Des branchies","Sa peau"], e:"🐋", x:"La baleine remonte à la surface pour respirer avec ses poumons."},
+  {q:"À combien de degrés l'eau gèle-t-elle ?", a:"0 °C", w:["10 °C","100 °C"], e:"🧊", x:"L'eau se transforme en glace à 0 °C."},
+  {q:"À combien de degrés l'eau bout-elle ?", a:"100 °C", w:["50 °C","200 °C"], e:"♨️", x:"Au niveau de la mer, l'eau bout à 100 °C."},
+  {q:"Combien d'os a un adulte ?", a:"206", w:["106","306"], e:"🦴", x:"Le squelette d'un adulte compte 206 os. Un bébé en a encore plus !"},
+  {q:"Que mange surtout le panda ?", a:"Du bambou", w:["Du poisson","Des carottes"], e:"🐼", x:"Le panda géant passe une grande partie de sa journée à manger du bambou."},
+  {q:"Où vivent les manchots empereurs ?", a:"En Antarctique", w:["Au pôle Nord","Dans le désert"], e:"🐧", x:"Les manchots empereurs vivent en Antarctique, près du pôle Sud."},
+  {q:"Combien de couleurs a le drapeau de l'Italie ?", a:"3", w:["2","4"], e:"🇮🇹", x:"Vert, blanc et rouge : 3 couleurs."},
+  {q:"Quelle langue parle-t-on au Brésil ?", a:"Le portugais", w:["L'espagnol","Le brésilien"], e:"🇧🇷", x:"Au Brésil, on parle portugais."},
+  {q:"Qu'est-ce qui fait tourner une éolienne ?", a:"Le vent", w:["L'eau","La pluie"], e:"🌬️", x:"Le vent fait tourner les pales de l'éolienne, qui fabrique de l'électricité."},
+  {q:"Combien de saisons y a-t-il dans une année ?", a:"4", w:["2","6"], e:"🍂", x:"Printemps, été, automne, hiver : 4 saisons."},
+  {q:"Quel est le plus haut sommet des Alpes ?", a:"Le mont Blanc", w:["Le Mont-Saint-Michel","Le puy de Dôme"], e:"🏔️", x:"Le mont Blanc est le plus haut sommet des Alpes."},
+  {q:"De quel pays vient la pizza ?", a:"L'Italie", w:["La France","Les États-Unis"], e:"🍕", x:"La pizza vient d'Italie, et plus précisément de Naples."},
+  {q:"Combien de jours y a-t-il dans une semaine ?", a:"7", w:["5","10"], e:"🗓️", x:"Une semaine compte 7 jours, du lundi au dimanche."},
+  {q:"Combien font 10 × 10 ?", a:"100", w:["20","1 000"], e:"🔟", x:"10 × 10 = 100."},
+  {q:"Quel animal a une trompe ?", a:"L'éléphant", w:["L'hippopotame","Le rhinocéros"], e:"🐘", x:"L'éléphant se sert de sa trompe pour boire, manger et attraper des objets."},
+  {q:"Quelle planète est surnommée la planète rouge ?", a:"Mars", w:["Vénus","Jupiter"], e:"🔴", x:"Le sol de Mars est plein de poussière rouge."},
+  {q:"Qui pond les œufs que l'on mange au petit-déjeuner ?", a:"La poule", w:["La vache","Le canard en plastique"], e:"🍳", x:"Les œufs du petit-déjeuner viennent surtout des poules."},
+];
+const QN = 10, QT = 20;
+let qz = null;
+function startQuiz(){
+  showMode("quiz");
+  qz = {list: shuffle(QUIZ.slice()).slice(0, QN), i: 0, score: 0, phase: "ask"};
+  $("quizPlay").style.display = "flex"; $("quizEnd").hidden = true;
+  nextQ(); track("quiz_start");
+}
+function nextQ(){
+  const Q = qz.list[qz.i];
+  qz.opts = shuffle([{t: Q.a, ok: true}, ...Q.w.map(t => ({t, ok: false}))]);
+  qz.kids = shuffle(KIDS.slice()).slice(0, 3);
+  qz.phase = "ask"; qz.t = QT; qz.t0 = nowS(); qz.fx = null;
+  $("quizQ").textContent = Q.q;
+  $("quizStat").textContent = `${qz.i + 1}/${QN} · ⭐ ${qz.score}`;
+  const box = $("quizAns"); box.innerHTML = "";
+  qz.opts.forEach((o, k) => {
+    const b = document.createElement("button"); b.className = "qbtn"; b.type = "button";
+    b.innerHTML = `<span class="n">${k + 1}</span><span></span>`; b.lastChild.textContent = o.t;
+    b.onclick = () => answerQ(k); box.appendChild(b);
+  });
+  $("quizFeed").hidden = true;
+}
+function answerQ(k){
+  if (!qz || qz.phase !== "ask") return;
+  initAudio();
+  const ok = k >= 0 && qz.opts[k].ok, good = qz.opts.findIndex(o => o.ok);
+  qz.phase = "feed"; qz.fx = {t0: nowS(), ok, k, good};
+  if (ok) qz.score++;
+  [...$("quizAns").children].forEach((b, i) => { b.disabled = true; b.classList.add(i === good ? "ok" : i === k ? "bad" : "dim"); });
+  const Q = qz.list[qz.i];
+  $("quizVerdict").textContent = ok ? ["✅ Bravo !", "✅ Bien joué !", "✅ Exact !", "✅ Trop fort !"][qz.i % 4] : k < 0 ? `⏰ Trop tard ! C'était : ${Q.a}` : `❌ Raté ! C'était : ${Q.a}`;
+  $("quizExpl").textContent = Q.x;
+  $("quizNext").textContent = qz.i + 1 < QN ? "Question suivante ▶" : "Voir mon score 🏆";
+  $("quizFeed").hidden = false;
+  $("quizStat").textContent = `${qz.i + 1}/${QN} · ⭐ ${qz.score}`;
+  ok ? sayWin() : (sayBad(), setTimeout(() => sfx.bonk(), 380));
+}
+$("quizNext").onclick = () => { if (!qz) return; qz.i++; if (qz.i < QN) nextQ(); else endQuiz(); };
+function endQuiz(){
+  qz.phase = "end";
+  const s = qz.score, best = stats.quizBest || 0;
+  stats.quizBest = Math.max(best, s); stats.quizGames = (stats.quizGames || 0) + 1; saveStats();
+  $("quizPlay").style.display = "none"; $("quizEnd").hidden = false;
+  $("quizMedal").textContent = s === QN ? "🏆" : s >= 7 ? "🥇" : s >= 4 ? "👍" : "📚";
+  $("quizEndTitle").textContent = s === QN ? "Parfait !" : s >= 7 ? "Excellent !" : s >= 4 ? "Pas mal !" : "Continue à t'entraîner !";
+  $("quizEndText").textContent = `Tu as ${s} bonne${s > 1 ? "s" : ""} réponse${s > 1 ? "s" : ""} sur ${QN}.` + (s > best && best ? " Nouveau record ! 🎉" : best ? ` Ton record : ${Math.max(best, s)}/${QN}.` : "");
+  $("quizStat").textContent = `⭐ ${s}/${QN}`;
+  if (s >= 7) sfx.win();
+  track("quiz_end", {score: s});
+}
+$("quizBtn").onclick = startQuiz;
+$("quizAgain").onclick = startQuiz;
+$("quizBack").onclick = $("quizHome").onclick = () => showHome();
+$("quizShare").onclick = () => shareGame(`J'ai eu ${qz ? qz.score : 0}/${QN} au Quiz de l'école de Brainrot Baston 🧠 Et toi, tu fais combien ?`, "quiz");
+const DESK_X = [140, 430, 720];
+function quizFrame(dt){
+  if ($("quiz").hidden || !qz || qz.phase === "end") return;
+  if (qz.phase === "ask"){
+    qz.t = Math.max(0, QT - (nowS() - qz.t0));
+    const bar = $("quizBar"); bar.style.width = (qz.t / QT * 100) + "%"; bar.style.background = qz.t < 5 ? "var(--tomato)" : "var(--gold)";
+    if (qz.t <= 0) answerQ(-1);
+  }
+  const x = fitCanvas($("quizCv"), 900, 520); if (!x) return;
+  const T = time, fx = qz.fx, ft = fx ? nowS() - fx.t0 : 0;
+  // classroom
+  x.fillStyle = "#f7e4a8"; x.fillRect(0, 0, 900, 520);
+  x.fillStyle = "#f1d68c"; for (let i = 0; i < 9; i++) x.fillRect(i*110 + 20, 0, 40, 400);
+  x.fillStyle = "#c98a3e"; x.fillRect(0, 400, 900, 120); x.fillStyle = "#1c1311"; x.fillRect(0, 398, 900, 5);
+  x.fillStyle = "#8a5a32"; x.beginPath(); x.roundRect(175, 28, 520, 230, 14); x.fill();
+  x.fillStyle = "#3f6d55"; x.beginPath(); x.roundRect(189, 42, 492, 202, 8); x.fill();
+  x.fillStyle = "rgba(255,255,245,.92)"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.font = `900 30px Nunito, sans-serif`; x.fillText(`QUESTION ${qz.i + 1} / ${QN}`, 435, 78);
+  x.font = `96px "Noto Color Emoji", sans-serif`; x.fillText(qz.list[qz.i].e, 435, 170 + Math.sin(T*2)*4);
+  // the teacher
+  x.save(); x.translate(846, 330); x.scale(2.5, 2.5);
+  drawChar(x, "mattarello", T, {face: Math.PI, moving: false, hurt: 0, color: "#3a2822", swing: fx && !fx.ok && ft < .45 ? Math.min(1, ft / .25) : 0, eyes: fx ? (fx.ok ? "closed" : "angry") : "neutral", mouth: fx ? (fx.ok ? "smile" : "wide") : (qz.t < 6 ? "o" : "closed")});
+  x.restore();
+  // the three pupils, each one behind its answer
+  qz.kids.forEach((id, k) => {
+    const cx = DESK_X[k]; let dy = Math.sin(T*2.4 + k)*2, o = {face: k === 2 ? Math.PI : 0, moving: false, hurt: 0, color: "#1c1311"};
+    if (fx){
+      if (k === fx.good){ dy -= Math.abs(Math.sin(ft*9)) * 22 * Math.max(0, 1 - ft/1.6); o.eyes = "closed"; o.mouth = "wide"; }
+      else if (k === fx.k){ o.eyes = "closed"; o.mouth = "o"; }
+      else { o.eyes = "surprised"; o.mouth = "o"; }
+    } else if (qz.t < 6){ o.eyes = "surprised"; o.mouth = "o"; }
+    x.save(); x.translate(cx, 412 + dy); x.scale(2.4, 2.4); drawChar(x, id, T + k, o); x.restore();
+    x.fillStyle = "#e9b46a"; x.strokeStyle = "#1c1311"; x.lineWidth = 5; x.beginPath(); x.roundRect(cx - 112, 448, 224, 90, 12); x.fill(); x.stroke();
+    x.fillStyle = "#111"; x.strokeStyle = "#fff"; x.lineWidth = 4; x.beginPath(); x.arc(cx, 484, 26, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = "#fff"; x.font = `900 30px Nunito, sans-serif`; x.fillText(k + 1, cx, 486);
+    if (fx && k === fx.k && !fx.ok && ft > .3 && ft < 1.4){
+      x.font = `900 ${Math.round(56 * Math.min(1, (ft - .3) / .12))}px "Bowlby One SC", sans-serif`; x.lineWidth = 8; x.strokeStyle = "#1c1311"; x.strokeText("POC !", cx, 250); x.fillStyle = "#ffe14d"; x.fillText("POC !", cx, 250);
+      x.fillStyle = "#ffe066"; for (let i = 0; i < 3; i++){ const a = T*6 + i*2.1; star(x, cx + Math.cos(a)*38, 300 + Math.sin(a)*8, 9); }
+    }
+  });
+  if (fx && fx.ok && ft < 2) for (let i = 0; i < 40; i++){
+    const a = -Math.PI/2 + (Math.sin(i*12.9898)*.5)*2.4, v = 320 + (i*37 % 300), px = DESK_X[fx.good] + Math.cos(a)*v*ft, py = 330 + Math.sin(a)*v*ft + 500*ft*ft;
+    x.fillStyle = ["#e8402c","#ffd21c","#1f7fc4","#46a957","#ff4f9a"][i % 5]; x.save(); x.translate(px, py); x.rotate(ft*8 + i); x.fillRect(-7, -4, 14, 8); x.restore();
+  }
+  x.textAlign = "left"; x.textBaseline = "alphabetic";
+}
+
+/* ---------- Les différences ---------- */
+const DW = 480, DH = 320;
+const PAL = ["#e8402c","#1f7fc4","#46a957","#ffd21c","#9a66f0","#ff7fb6","#f07a2a","#2fc4c4"];
+const NEAR = {"#e8402c":"#f07a2a","#f07a2a":"#e8402c","#1f7fc4":"#2fc4c4","#2fc4c4":"#1f7fc4","#46a957":"#8bc34a","#8bc34a":"#46a957","#ffd21c":"#f5b83d","#f5b83d":"#ffd21c","#9a66f0":"#c58cf5","#c58cf5":"#9a66f0","#ff7fb6":"#ff4f9a","#ff4f9a":"#ff7fb6"};
+const SHOES = ["#1c1311","#e8402c","#1f7fc4","#46a957","#ffd21c"];
+const ACC_IDS = ["gelatino","croissantino","formaggio"], FLIPPY = ["pantoufla","formaggio","peperoncino","tortellino"];
+const SCENES = ["parc","plage","classe"];
+let df = null;
+function itemR(it){ return ({char: 30, tree: 34, sun: 26, cloud: 26, flower: 14, ball: 13, balloon: 15, star: 12, apple: 10, book: 12, bird: 12, parasol: 26, clock: 22, shell: 10, fish: 13})[it.k] * it.s; }
+function itemHit(it){ return it.k === "char" ? [it.x, it.y - 24*it.s] : it.k === "tree" ? [it.x, it.y - 46*it.s] : it.k === "flower" ? [it.x, it.y - 18*it.s] : it.k === "balloon" ? [it.x, it.y - 22*it.s] : it.k === "parasol" ? [it.x, it.y - 40*it.s] : [it.x, it.y]; }
+function genLevel(L){
+  const r = Math.random, pick = a => a[Math.floor(r()*a.length)];
+  const scene = SCENES[(L - 1) % SCENES.length];
+  const nd = L <= 3 ? 3 : L <= 6 ? 4 : 5, small = Math.max(.72, 1 - (L - 1)*.03);
+  const items = [], free = (x, y, rad) => items.every(o => { const [hx, hy] = itemHit(o); return Math.hypot(hx - x, hy - y) > itemR(o) + rad + 4; });
+  const add = (it, tries = 40) => { for (let t = 0; t < tries; t++){ const x = it.xr ? it.xr[0] + r()*(it.xr[1] - it.xr[0]) : 40 + r()*(DW - 80), y = it.yr[0] + r()*(it.yr[1] - it.yr[0]); const c = Object.assign({}, it, {x, y}); delete c.xr; delete c.yr; const [hx, hy] = itemHit(c); if (free(hx, hy, itemR(c))){ items.push(c); return c; } } return null; };
+  const sky = scene === "classe" ? [60, 110] : [30, 120], ground = scene === "classe" ? [250, 290] : scene === "plage" ? [238, 288] : [228, 288];
+  // a sun (or a clock in the classroom), some clouds, then the gang and props
+  if (scene === "classe") add({k: "clock", s: 1, h: 1 + Math.floor(r()*11), yr: [55, 70], xr: [60, 120]});
+  else add({k: "sun", s: 1, n: 8 + Math.floor(r()*4), c: "#ffd21c", yr: [40, 60], xr: [380, 440]});
+  if (scene !== "classe") for (let i = 0; i < 2; i++) add({k: "cloud", s: .9 + r()*.4, yr: [30, 85], xr: [40, 340]});
+  const nChars = Math.min(5, 2 + Math.floor(L/2)), ids = shuffle(KIDS.slice()).slice(0, nChars);
+  ids.forEach(id => add({k: "char", id, s: (1.1 + r()*.2)*small, face: r() < .5 ? 0 : Math.PI, eyes: "neutral", mouth: "smile", shoes: pick(SHOES), acc: true, yr: [ground[0], ground[1] - 8]}));
+  const bag = scene === "parc" ? ["tree","tree","flower","flower","flower","ball","apple","bird","bird","balloon","balloon","star","flower","apple","ball","bird"]
+    : scene === "plage" ? ["parasol","parasol","shell","shell","fish","fish","fish","ball","ball","bird","bird","balloon","balloon","star","shell","bird"]
+    : ["book","book","book","book","apple","apple","ball","star","star","balloon","balloon","flower","star","ball","book"];
+  const nItems = Math.min(26, 9 + Math.floor(L*1.6));
+  for (let i = 0; items.length < nItems && i < 6; i++) for (const k of shuffle(bag.slice())){
+    if (items.length >= nItems) break;
+    const base = {k, s: (k === "tree" ? 1 + r()*.2 : k === "parasol" ? .9 + r()*.2 : .85 + r()*.4)*small, c: pick(PAL), n: k === "flower" ? 5 + Math.floor(r()*3) : k === "tree" ? 3 + Math.floor(r()*3) : 0, rot: r()*6.28, flip: r() < .5};
+    if (k === "fish") base.yr = [185, 222];
+    else if (k === "bird") base.yr = sky;
+    else if (k === "balloon" || k === "star") base.yr = scene === "classe" ? [60, 200] : [60, 175];
+    else if (k === "book" && scene === "classe") base.yr = [150, 160];
+    else if (k === "tree") base.yr = [ground[0] - 10, ground[0] + 20];
+    else base.yr = [ground[0], 312];
+    add(base, 25);
+  }
+  items.sort((a, b) => a.y - b.y);
+  // differences: the allowed kinds grow with the level
+  const ops = ["remove","color","add"];
+  if (L >= 2) ops.push("eyes","flip","shoes","acc");
+  if (L >= 4) ops.push("count","mouth","size","clock");
+  if (L >= 7) ops.push("move","subtle","subtle");
+  const B = items.map(o => Object.assign({}, o)), diffs = [];
+  const ok = (x, y, rad) => diffs.every(d => Math.hypot(d.x - x, d.y - y) > d.r + rad + 6);
+  for (let tries = 0; diffs.length < nd && tries < 300; tries++){
+    const op = pick(ops);
+    if (op === "add"){
+      const k = pick(["star","apple","bird","flower","ball"]), it = {k, s: .9*small, c: pick(PAL), n: 5, rot: r()*6, flip: false, x: 40 + r()*(DW - 80), y: k === "bird" ? sky[0] + r()*(sky[1] - sky[0]) : 80 + r()*200};
+      const [hx, hy] = itemHit(it), rad = Math.max(14, itemR(it));
+      if (!items.every(o => { const [ox, oy] = itemHit(o); return Math.hypot(ox - hx, oy - hy) > itemR(o) + rad; }) || !ok(hx, hy, rad)) continue;
+      B.push(it); diffs.push({x: hx, y: hy, r: rad + 6}); continue;
+    }
+    const i = Math.floor(r()*items.length), a = items[i], b = B[i];
+    if (a._used) continue;
+    const [hx, hy] = itemHit(a), rad = Math.max(14, itemR(a));
+    if (!ok(hx, hy, rad)) continue;
+    let done = true;
+    if (op === "remove"){ if (a.k === "sun" || a.k === "clock") continue; b.gone = true; }
+    else if (op === "color" || op === "subtle"){ if (!["flower","ball","balloon","star","book","parasol","fish","bird","shell"].includes(a.k)) continue; b.c = op === "subtle" && NEAR[a.c] ? NEAR[a.c] : pick(PAL.filter(c => c !== a.c && c !== NEAR[a.c])); }
+    else if (op === "eyes"){ if (a.k !== "char") continue; b.eyes = pick(["closed","surprised","angry"]); }
+    else if (op === "mouth"){ if (a.k !== "char") continue; b.mouth = pick(["o","closed","wide"]); }
+    else if (op === "flip"){ if (!(a.k === "char" && FLIPPY.includes(a.id)) && a.k !== "bird" && a.k !== "fish") continue; b.face = a.face === 0 ? Math.PI : 0; b.flip = !a.flip; }
+    else if (op === "shoes"){ if (a.k !== "char") continue; b.shoes = pick(SHOES.filter(c => c !== a.shoes)); }
+    else if (op === "acc"){ if (a.k !== "char" || !ACC_IDS.includes(a.id)) continue; b.acc = false; }
+    else if (op === "count"){ if (!["sun","flower","tree"].includes(a.k) || a.n < 4) continue; b.n = a.n - 1; }
+    else if (op === "clock"){ if (a.k !== "clock") continue; b.h = a.h % 12 + 1; }
+    else if (op === "size"){ if (a.k === "char" || a.k === "sun" || a.k === "clock") continue; b.s = a.s*.7; }
+    else if (op === "move"){ if (a.k === "char" || a.k === "sun" || a.k === "clock" || a.k === "tree") continue; b.x = a.x + (r() < .5 ? -1 : 1)*(16 + r()*8); }
+    else done = false;
+    if (!done) continue;
+    a._used = true; diffs.push({x: hx, y: hy, r: rad + 6});
+  }
+  const max = Math.max(30, 62 - (L - 1)*2.5);
+  return {L, scene, A: items, B, diffs, max, t: max, phase: "play", marks: [], hint: null, hints: 1, cd: 0, t0: nowS()};
+}
+/* scene drawing */
+function drawBack(x, scene){
+  if (scene === "classe"){
+    x.fillStyle = "#f7e4a8"; x.fillRect(0, 0, DW, DH); x.fillStyle = "#f1d68c"; for (let i = 0; i < 6; i++) x.fillRect(i*90 + 20, 0, 34, 230);
+    x.fillStyle = "#8a5a32"; x.fillRect(150, 30, 250, 120); x.fillStyle = "#3f6d55"; x.fillRect(158, 38, 234, 104);
+    x.fillStyle = "#c98a3e"; x.fillRect(0, 228, DW, 92); x.fillStyle = "#1c1311"; x.fillRect(0, 226, DW, 3);
+    x.fillStyle = "#b8823f"; x.fillRect(395, 150, 85, 8);
+  } else if (scene === "plage"){
+    const g = x.createLinearGradient(0, 0, 0, 170); g.addColorStop(0, "#7cc8ff"); g.addColorStop(1, "#cdeeff"); x.fillStyle = g; x.fillRect(0, 0, DW, 170);
+    x.fillStyle = "#2f8fd6"; x.fillRect(0, 165, DW, 70); x.fillStyle = "#62b4f0"; for (let i = 0; i < 12; i++){ x.beginPath(); x.ellipse(i*44 + 10, 175 + (i % 3)*14, 16, 3, 0, 0, 7); x.fill(); }
+    x.fillStyle = "#f3d9a4"; x.beginPath(); x.moveTo(0, 230); x.quadraticCurveTo(240, 212, DW, 232); x.lineTo(DW, DH); x.lineTo(0, DH); x.fill();
+  } else {
+    const g = x.createLinearGradient(0, 0, 0, 220); g.addColorStop(0, "#7cc8ff"); g.addColorStop(1, "#d8f1ff"); x.fillStyle = g; x.fillRect(0, 0, DW, 240);
+    x.fillStyle = "#8fd18a"; x.beginPath(); x.moveTo(0, 200); x.quadraticCurveTo(120, 170, 240, 195); x.quadraticCurveTo(360, 215, DW, 185); x.lineTo(DW, DH); x.lineTo(0, DH); x.fill();
+    x.fillStyle = "#6fbf68"; x.fillRect(0, 250, DW, 70);
+  }
+}
+function starPath(x, cx, cy, r){ x.beginPath(); for (let k = 0; k < 10; k++){ const a = -Math.PI/2 + k*Math.PI/5, q = k % 2 ? r*.45 : r; x.lineTo(cx + Math.cos(a)*q, cy + Math.sin(a)*q); } x.closePath(); }
+function drawItem2(x, it, T){
+  if (it.gone) return;
+  const s = it.s; x.save(); x.translate(it.x, it.y); x.lineJoin = "round"; x.lineCap = "round"; x.strokeStyle = "#1c1311"; x.lineWidth = 2;
+  switch (it.k){
+    case "char": x.scale(s, s); drawChar(x, it.id, 2.3, {face: it.face, moving: false, hurt: 0, color: it.shoes, eyes: it.eyes, mouth: it.mouth, noAcc: !it.acc}); break;
+    case "sun": x.scale(s, s); x.strokeStyle = "#f5a400"; x.lineWidth = 4; for (let k = 0; k < it.n; k++){ const a = k/it.n*6.283; x.beginPath(); x.moveTo(Math.cos(a)*24, Math.sin(a)*24); x.lineTo(Math.cos(a)*34, Math.sin(a)*34); x.stroke(); }
+      x.fillStyle = it.c; x.strokeStyle = "#1c1311"; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 19, 0, 7); x.fill(); x.stroke(); break;
+    case "clock": x.scale(s, s); x.fillStyle = "#fffdf3"; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 20, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = "#1c1311"; for (let k = 0; k < 12; k++){ const a = k/12*6.283; x.beginPath(); x.arc(Math.cos(a)*15, Math.sin(a)*15, 1.4, 0, 7); x.fill(); }
+      x.lineWidth = 2; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -14); x.stroke(); x.lineWidth = 3; const ha = it.h/12*6.283 - Math.PI/2; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(ha)*9, Math.sin(ha)*9); x.stroke(); break;
+    case "cloud": x.scale(s, s); x.fillStyle = "#fff"; for (const [dx, dy, rr] of [[-14, 2, 12], [0, -6, 15], [15, 2, 11]]){ x.beginPath(); x.arc(dx, dy, rr, 0, 7); x.fill(); } break;
+    case "tree": x.scale(s, s); x.fillStyle = "#8a5a32"; x.beginPath(); x.roundRect(-6, -30, 12, 30, 3); x.fill(); x.stroke(); x.fillStyle = "#3f9a45"; x.beginPath(); x.arc(0, -50, 28, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = "#e8402c"; [[-12, -56], [10, -60], [0, -40], [14, -42], [-14, -40]].slice(0, it.n).forEach(([ax, ay]) => { x.beginPath(); x.arc(ax, ay, 4.5, 0, 7); x.fill(); }); break;
+    case "flower": x.scale(s, s); x.strokeStyle = "#2f8a3a"; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -16); x.stroke();
+      x.fillStyle = it.c; for (let k = 0; k < it.n; k++){ const a = k/it.n*6.283; x.beginPath(); x.ellipse(Math.cos(a)*7, -20 + Math.sin(a)*7, 5, 3.4, a, 0, 7); x.fill(); }
+      x.fillStyle = "#ffd21c"; x.beginPath(); x.arc(0, -20, 4, 0, 7); x.fill(); break;
+    case "ball": x.scale(s, s); x.fillStyle = it.c; x.beginPath(); x.arc(0, -12, 12, 0, 7); x.fill(); x.stroke(); x.fillStyle = "#fff"; x.beginPath(); x.ellipse(0, -12, 12, 3.5, it.rot, 0, 7); x.fill(); x.beginPath(); x.arc(0, -12, 12, 0, 7); x.stroke(); break;
+    case "balloon": x.scale(s, s); x.strokeStyle = "#555"; x.lineWidth = 1.2; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(4, 10, 0, 22); x.stroke(); x.strokeStyle = "#1c1311"; x.lineWidth = 2;
+      x.fillStyle = it.c; x.beginPath(); x.ellipse(0, -14, 11, 14, 0, 0, 7); x.fill(); x.stroke(); x.fillStyle = "rgba(255,255,255,.5)"; x.beginPath(); x.ellipse(-4, -19, 3, 5, -.4, 0, 7); x.fill(); break;
+    case "star": x.scale(s, s); x.rotate(it.rot*.1); x.fillStyle = it.c; starPath(x, 0, 0, 12); x.fill(); x.stroke(); break;
+    case "apple": x.scale(s, s); x.fillStyle = it.c === "#46a957" ? "#7cc142" : "#e8402c"; x.beginPath(); x.arc(0, -8, 8, 0, 7); x.fill(); x.stroke(); x.fillStyle = "#3f9a45"; x.beginPath(); x.ellipse(4, -18, 4, 2, -.5, 0, 7); x.fill(); break;
+    case "book": x.scale(s, s); x.fillStyle = it.c; x.beginPath(); x.roundRect(-6, -24, 12, 24, 2); x.fill(); x.stroke(); x.fillStyle = "#fff"; x.fillRect(-4, -18, 8, 2); break;
+    case "bird": x.scale(s*(it.flip ? -1 : 1), s); x.fillStyle = it.c; x.beginPath(); x.ellipse(0, 0, 10, 7, 0, 0, 7); x.fill(); x.stroke(); x.fillStyle = "#ffd21c"; x.beginPath(); x.moveTo(9, -2); x.lineTo(15, 0); x.lineTo(9, 2); x.fill();
+      x.fillStyle = "#1c1311"; x.beginPath(); x.arc(5, -2, 1.5, 0, 7); x.fill(); x.fillStyle = "rgba(255,255,255,.6)"; x.beginPath(); x.ellipse(-2, 1, 5, 3, -.4, 0, 7); x.fill(); break;
+    case "fish": x.scale(s*(it.flip ? -1 : 1), s); x.fillStyle = it.c; x.beginPath(); x.ellipse(0, 0, 12, 7, 0, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.moveTo(-11, 0); x.lineTo(-19, -6); x.lineTo(-19, 6); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = "#1c1311"; x.beginPath(); x.arc(6, -2, 1.6, 0, 7); x.fill(); break;
+    case "shell": x.scale(s, s); x.fillStyle = it.c; x.beginPath(); x.moveTo(-12, -4); x.quadraticCurveTo(-13, -22, 0, -23); x.quadraticCurveTo(13, -22, 12, -4); x.lineTo(4, 0); x.lineTo(-4, 0); x.closePath(); x.fill(); x.stroke();
+      x.strokeStyle = "rgba(28,19,17,.55)"; x.lineWidth = 1.4; x.beginPath(); for (const k of [-8, -4, 0, 4, 8]){ x.moveTo(0, -1); x.lineTo(k, -20 + Math.abs(k)*.3); } x.stroke(); break;
+    case "parasol": x.scale(s, s); x.strokeStyle = "#8a5a32"; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -46); x.stroke(); x.strokeStyle = "#1c1311"; x.lineWidth = 2;
+      for (let k = 0; k < 4; k++){ x.fillStyle = k % 2 ? "#fff" : it.c; x.beginPath(); x.moveTo(0, -46); x.arc(0, -46, 32, Math.PI + k*Math.PI/4, Math.PI + (k + 1)*Math.PI/4); x.closePath(); x.fill(); x.stroke(); } break;
+  }
+  x.restore();
+}
+function drawDiffScene(c, items, side){
+  const x = fitCanvas(c, DW, DH); if (!x || !df) return;
+  drawBack(x, df.scene);
+  for (const it of items) drawItem2(x, it, time);
+  const t = nowS();
+  for (const d of df.diffs){
+    const show = d.found || df.phase === "lost";
+    if (!show) continue;
+    const k = d.found ? Math.min(1, (t - d.ft) / .2) : .6 + .4*Math.abs(Math.sin(t*4));
+    x.lineWidth = 7; x.strokeStyle = "#fff"; x.beginPath(); x.arc(d.x, d.y, d.r*k, 0, 7); x.stroke();
+    x.lineWidth = 4; x.strokeStyle = d.found ? "#e8402c" : "#ffd21c"; x.stroke();
+  }
+  if (df.hint && t - df.hint.t0 < 1.6){ const d = df.diffs[df.hint.i], k = Math.abs(Math.sin((t - df.hint.t0)*6)); x.globalAlpha = .35 + .5*k; x.fillStyle = "#ffe14d"; x.beginPath(); x.arc(d.x, d.y, d.r + 18, 0, 7); x.fill(); x.globalAlpha = 1; }
+  for (const m of df.marks) if (m.side === side && t - m.t0 < .8){ x.globalAlpha = 1 - (t - m.t0)/.8; x.strokeStyle = "#e8402c"; x.lineWidth = 5; x.beginPath(); x.moveTo(m.x - 9, m.y - 9); x.lineTo(m.x + 9, m.y + 9); x.moveTo(m.x + 9, m.y - 9); x.lineTo(m.x - 9, m.y + 9); x.stroke(); x.globalAlpha = 1; }
+}
+function startDiff(L){
+  showMode("diff");
+  const go = () => { if (!KIDS.every(sprReady)) return setTimeout(go, 150); df = genLevel(L); renderDiffHud(); $("diffEnd").hidden = true; $("diffHint").disabled = false; };
+  go(); track("diff_start", {level: L});
+}
+function renderDiffHud(){
+  if (!df) return;
+  const found = df.diffs.filter(d => d.found).length;
+  $("diffLvl").textContent = `Niveau ${df.L}`;
+  $("diffTime").textContent = `⏱ ${Math.ceil(df.t)} s`; $("diffTime").classList.toggle("low", df.t < 10);
+  $("diffFound").textContent = `🔍 ${found} / ${df.diffs.length}`;
+  $("diffHint").textContent = `💡 Indice (${df.hints})`; $("diffHint").disabled = df.hints <= 0 || df.phase !== "play";
+}
+function diffTap(e, side){
+  if (!df || df.phase !== "play") return;
+  initAudio();
+  const c = e.currentTarget, rc = c.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * DW, y = (e.clientY - rc.top) / rc.height * DH;
+  const t = nowS(); if (t < df.cd) return;
+  const d = df.diffs.find(d => !d.found && Math.hypot(d.x - x, d.y - y) < d.r + 10);
+  if (d){ d.found = true; d.ft = t; sfx.pick(); if (df.diffs.every(d => d.found)) diffWin(); }
+  else { df.marks.push({x, y, side, t0: t}); df.t0 -= 3; df.cd = t + .35; sfx.bonk(); c.parentElement.classList.remove("shake"); void c.offsetWidth; c.parentElement.classList.add("shake"); }
+  renderDiffHud();
+}
+$("diffA").addEventListener("pointerdown", e => diffTap(e, "A"));
+$("diffB").addEventListener("pointerdown", e => diffTap(e, "B"));
+$("diffHint").onclick = () => { if (!df || df.phase !== "play" || df.hints <= 0) return; const i = df.diffs.findIndex(d => !d.found); if (i < 0) return; df.hints--; df.hint = {i, t0: nowS()}; renderDiffHud(); };
+function diffWin(){
+  df.phase = "won";
+  const frac = df.t / df.max, starsN = frac > .5 ? 3 : frac > .25 ? 2 : 1;
+  stats.diffLevel = Math.max(stats.diffLevel || 1, df.L + 1); stats.diffBest = Math.max(stats.diffBest || 0, df.L); saveStats();
+  $("diffMedal").textContent = "⭐".repeat(starsN);
+  $("diffEndTitle").textContent = `Niveau ${df.L} réussi !`;
+  $("diffEndText").textContent = `Trouvé avec ${Math.ceil(df.t)} secondes d'avance.` + (df.L % 3 === 0 ? " Le prochain niveau sera encore plus dur… 😈" : "");
+  $("diffGo").textContent = "Niveau suivant ▶"; $("diffGo").onclick = () => startDiff(df.L + 1);
+  setTimeout(() => { if (df && df.phase === "won") $("diffEnd").hidden = false; }, 700);
+  sfx.win(); renderDiffHud(); track("diff_win", {level: df.L});
+}
+function diffLose(){
+  df.phase = "lost"; df.t = 0;
+  $("diffMedal").textContent = "⏰";
+  $("diffEndTitle").textContent = "Temps écoulé !";
+  const left = df.diffs.filter(d => !d.found).length;
+  $("diffEndText").textContent = `Il te manquait ${left} différence${left > 1 ? "s" : ""} (en jaune sur les images). Réessaie ce niveau avec de nouvelles images !`;
+  $("diffGo").textContent = "🔁 Réessayer"; $("diffGo").onclick = () => startDiff(df.L);
+  $("diffEnd").hidden = false; sayBad(); renderDiffHud(); track("diff_lose", {level: df.L});
+}
+$("diffBtn").onclick = () => startDiff(stats.diffLevel || 1);
+$("diffBack").onclick = $("diffHome").onclick = () => { df = null; showHome(); };
+$("diffShare").onclick = () => shareGame(`J'ai réussi le niveau ${stats.diffBest || 1} des Différences sur Brainrot Baston 🔍 Tu fais mieux ?`, "diff");
+let diffHudT = 0;
+function diffFrame(dt){
+  if ($("diff").hidden || !df) return;
+  if (df.phase === "play"){
+    df.t = Math.max(0, df.max - (nowS() - df.t0));
+    if ((diffHudT -= dt) <= 0){ diffHudT = .2; renderDiffHud(); }
+    if (df.t <= 0) diffLose();
+  }
+  drawDiffScene($("diffA"), df.A, "A"); drawDiffScene($("diffB"), df.B, "B");
+}
+renderGamesInfo();
+
 function loop(now){
   const dt = Math.min(.033, Math.max(0, (now-last)/1000)); last = now;
   cam.t = Math.max(0, cam.t - dt);
-  if (state === "lobby" && mode !== "guest"){ time += dt; drawPreviews(time); drawHome(time); }
+  if (state === "lobby" && mode !== "guest"){ time += dt; drawPreviews(time); drawHome(time); quizFrame(dt); diffFrame(dt); }
   else if (mode === "guest"){ guestStep(dt); updateView(dt); render(); updatePadGlow(); }
   else {
     if (hitstop > 0){ hitstop -= dt; shake = Math.max(0, shake - dt*20); }
