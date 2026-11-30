@@ -1,6 +1,8 @@
 # Brainrot Baston
 
-Le jeu de baston des **Brainrots de San Carbonara**, dans le navigateur. Quinze combattants inventés (une spatule furieuse, un croissant kamikaze, une pantoufle terrible, Mattarello le justicier, une olive tireuse d’élite…), des objets qui tombent du ciel et une arène qui rétrécit.
+Le jeu de baston des **Brainrots de San Carbonara**, dans le navigateur. Seize combattants inventés (une spatule furieuse, un croissant kamikaze, une pantoufle terrible, Mattarello le justicier, Peperoncino le caïd qui crache du feu…), des objets qui tombent du ciel et une arène qui rétrécit.
+
+Les personnages de la chaîne (Spatulino, Croissantino, Mamma Pantoufla, Melonzo, Gelatino, Lampadino, Formaggio, Tortellino, Mattarello et Peperoncino) ont leur nouveau look dessiné, le même que dans les vidéos : une planche d'images par personnage dans `img/` (corps, yeux et bouches qui changent quand ils frappent ou prennent un coup). Les autres gardent leur dessin d'origine.
 
 **Jouer :** https://troplife56-source.github.io/Brainrot-Baston/
 
@@ -40,6 +42,6 @@ Le jeu envoie quelques événements pour savoir ce qui plaît : `play` (type de 
 
 ## Technique
 
-Tout le jeu tient dans `index.html` (HTML, CSS et JavaScript sans dépendance à installer). `manifest.webmanifest` et les icônes permettent de l'ajouter à l'écran d'accueil, et `preview.png` est l'image affichée quand on partage le lien. Le mode en ligne utilise [PeerJS](https://peerjs.com/) : les appareils se connectent directement entre eux en WebRTC, sans serveur à gérer. Sur certains réseaux très verrouillés (wifi d'école ou d'entreprise), la connexion peut échouer.
+Tout le jeu tient dans `index.html` (HTML, CSS et JavaScript sans dépendance à installer), plus les planches d'images des personnages dans `img/` (si une image ne charge pas, le perso garde son ancien dessin). `manifest.webmanifest` et les icônes permettent de l'ajouter à l'écran d'accueil, et `preview.png` est l'image affichée quand on partage le lien. Le mode en ligne utilise [PeerJS](https://peerjs.com/) : les appareils se connectent directement entre eux en WebRTC, sans serveur à gérer. Sur certains réseaux très verrouillés (wifi d'école ou d'entreprise), la connexion peut échouer.
 
 Chaîne YouTube : https://www.youtube.com/channel/UCUxAoAoIPwp0w2XtL8-iJ9w (constante `CHANNEL_URL` en haut du script). Le bouton de l'accueil ouvre directement la demande d'abonnement, celui de l'écran de fin ouvre les Shorts.

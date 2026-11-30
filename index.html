@@ -458,6 +458,7 @@ const CHARS = [
   {id:"olivetta", name:"Olivetta Cecchina", desc:"Tire une olive très loin et très vite. Vise bien !", sup:"Raffica d'olive", speed:225, mass:.9, attack:"olive", range:460, dmg:10, kb:480, cd:.7},
   {id:"grattugia", name:"Grattugia Bufera", desc:"Râpe du parmesan qui ralentit tout le monde.", sup:"Nevicata di parmigiano", speed:210, mass:1.15, attack:"grate", range:170, dmg:3, kb:120, cd:.55},
   {id:"mattarello", name:"Mattarello Giustiziere", desc:"Coup de bâton qui assomme. S'il faut frapper, il frappe.", sup:"Rouleau compresseur", speed:228, mass:1.2, attack:"baton", range:88, arc:1.7, dmg:13, kb:600, cd:.62},
+  {id:"peperoncino", name:"Peperoncino Piccante", desc:"Le caïd de l'école : crache du feu qui brûle et ralentit.", sup:"Souffle volcanique", speed:238, mass:.95, attack:"steam", range:170, dmg:5, kb:0, cd:1.3},
 ];
 const ITEMS = {
   baguette:{held:true, w:2.2}, poisson:{held:true, w:2}, chaise:{held:true, w:1.4},
@@ -1029,7 +1030,7 @@ function attack(p){
       break;
     case "whip": whip(p, c.range, c.dmg, c.kb); break;
     case "steam":
-      zones.push({x:p.x+fxd*85, y:p.y+fyd*85, r:72, life:3, max:3, owner:p, dps:c.dmg+2, follow:null}); FX("sfx","steam"); break;
+      zones.push({x:p.x+fxd*85, y:p.y+fyd*85, r:72, life:3, max:3, owner:p, dps:c.dmg+2, follow:null, fire: p.ch.id === "peperoncino"}); FX("sfx","steam"); break;
     case "bounce": lungeStart(p, .7, c.dmg, c.kb, 820, true); FX("sfx","boing"); break;
     case "flash": p.charge = .28; FX("warn", p.x, p.y, c.range, .28); queue(p, .28, () => flashBurst(p, c.range, c.dmg, c.kb, .9)); break;
     case "olive": spawnProj(p, "olive", p.face, 860, 9, c.dmg, c.kb, .62); FX("sfx","pew"); break;
@@ -1085,6 +1086,8 @@ function superEffect(p){
       break;
     case "caffettiera":
       zones.push({x:p.x, y:p.y, r:150, life:4.5, max:4.5, owner:p, dps:9, follow:p}); FX("sfx","steam"); break;
+    case "peperoncino":
+      zones.push({x:p.x, y:p.y, r:160, life:4, max:4, owner:p, dps:10, follow:p, fire:true}); FX("sfx","steam"); FX("shake", 6); break;
     case "gelatino": lungeStart(p, 1.5, 15, 650, 1150, true); FX("sfx","boing"); break;
     case "lampadino":
       p.charge = .3;
@@ -1547,6 +1550,7 @@ function drawChar(x, id, t, o){
   const flip = Math.cos(face) < 0 ? -1 : 1;
   x.save(); x.translate(0, bob);
   feet(x, t*14, moving, 20, o.color);
+  if (sprReady(id)){ drawSpriteChar(x, id, t, o, flip); x.restore(); return; }
   x.lineJoin = "round"; x.strokeStyle = "#1c1311"; x.lineWidth = 2;
   if (id === "spatulino"){
     x.fillStyle = "#8a5a32"; x.beginPath(); x.roundRect(-4, 4, 8, 14, 3); x.fill(); x.stroke();
@@ -1713,8 +1717,60 @@ function drawChar(x, id, t, o){
     x.strokeStyle = "#1c1311"; x.lineWidth = 2.6; x.beginPath(); x.moveTo(-12, -32); x.lineTo(-3, -28); x.moveTo(12, -32); x.lineTo(3, -28); x.stroke();
     x.lineWidth = 2; x.beginPath(); x.moveTo(-5, -11); x.lineTo(5, -12); x.stroke();
     stick();
+  } else if (id === "peperoncino"){
+    x.save(); x.scale(flip,1);
+    x.fillStyle = "#e8402c"; x.beginPath(); x.moveTo(-6,-30); x.bezierCurveTo(16,-30, 18,4, 4,18); x.bezierCurveTo(-8,8, -18,-12, -6,-30); x.fill(); x.stroke();
+    x.fillStyle = "#2fa84f"; x.beginPath(); x.ellipse(-2,-31,9,4,0,0,7); x.fill(); x.stroke();
+    x.restore();
+    eyes(x, 0, -14, 5.5, 4.5, face, hurt);
   }
   x.restore();
+}
+
+/* ---------- Drawing: new-look brainrots (illustrated sprites, one atlas per character in img/) ---------- */
+const SPR_META = {"spatulino":{"hU":62,"eyes":[61.7,41.8],"es":0.85,"mouth":[61.7,69.9],"ms":0.62,"wide":4.5,"r":{"body":[0,0,120,300],"eyes_surprised":[122,0,87,49],"eyes_neutral":[211,0,87,43],"mouth_wide":[300,0,39,38],"eyes_closed":[341,0,85,34],"eyes_angry":[428,0,92,31],"mouth_smile":[522,0,45,20],"mouth_smirk":[569,0,42,20],"mouth_o":[0,302,35,19],"mouth_closed":[37,302,42,12]},"acc":[]},"lampadino":{"hU":54,"eyes":[96.4,56.3],"es":0.8,"mouth":[96.4,89.9],"ms":0.6,"wide":5.4,"r":{"body":[0,0,194,300],"eyes_neutral":[196,0,134,81],"eyes_surprised":[332,0,134,80],"eyes_angry":[468,0,132,67],"mouth_wide":[0,302,71,59],"eyes_closed":[73,302,133,53],"mouth_o":[208,302,32,42],"mouth_smile":[242,302,84,34],"mouth_smirk":[328,302,82,32],"mouth_closed":[412,302,81,29]},"acc":[]},"tortellino":{"hU":46,"eyes":[138.8,109.7],"es":0.8,"mouth":[138.8,154.4],"ms":0.6,"wide":6.8,"r":{"body":[0,0,285,300],"eyes_surprised":[287,0,127,91],"eyes_neutral":[416,0,129,85],"eyes_angry":[0,302,132,67],"mouth_wide":[134,302,65,59],"mouth_smirk":[201,302,94,57],"eyes_closed":[297,302,129,55],"mouth_smile":[428,302,84,49],"mouth_o":[514,302,59,39],"mouth_closed":[0,371,83,33]},"acc":[]},"formaggio":{"hU":41,"eyes":[164.8,122.2],"es":0.85,"mouth":[164.8,165.9],"ms":0.65,"wide":5.7,"r":{"body":[0,0,300,230],"cap":[302,0,182,101],"eyes_surprised":[486,0,116,74],"eyes_neutral":[0,232,115,64],"mouth_wide":[117,232,53,64],"eyes_angry":[172,232,123,51],"eyes_closed":[297,232,118,49],"mouth_smile":[417,232,76,44],"mouth_smirk":[495,232,76,44],"mouth_o":[573,232,60,31],"mouth_closed":[0,298,70,22]},"acc":[["cap",180.7,-6.8,0.62,0.08]]},"gelatino":{"hU":50,"eyes":[118.4,179.4],"es":0.9,"mouth":[118.4,231.1],"ms":0.7,"wide":7.2,"r":{"body":[0,0,237,300],"mouth_wide":[239,0,108,78],"eyes_surprised":[349,0,116,73],"eyes_neutral":[467,0,120,55],"eyes_closed":[0,302,115,50],"mouth_smile":[117,302,87,50],"eyes_angry":[206,302,132,39],"mouth_smirk":[340,302,75,37],"mouth_o":[417,302,77,34],"glasses":[0,354,223,33],"mouth_closed":[225,354,73,19]},"acc":[["glasses",118.4,190.9,0.62,0]]},"peperoncino":{"hU":62,"eyes":[87.8,110.1],"es":0.9,"mouth":[86.5,143.7],"ms":0.6,"wide":2.6,"r":{"body":[0,0,139,300],"eyes_surprised":[141,0,49,46],"eyes_neutral":[192,0,60,44],"mouth_wide":[254,0,29,36],"eyes_angry":[285,0,57,31],"eyes_closed":[344,0,60,28],"mouth_smirk":[406,0,41,20],"mouth_smile":[449,0,51,19],"mouth_o":[502,0,14,16],"mouth_closed":[518,0,45,9]},"acc":[]},"pantoufla":{"hU":39,"eyes":[198.3,124.7],"es":0.55,"mouth":[211.1,155.4],"ms":0.5,"wide":6.4,"r":{"body":[0,0,300,209],"eyes_surprised":[302,0,148,90],"eyes_neutral":[452,0,148,80],"eyes_angry":[0,211,148,70],"mouth_wide":[150,211,83,60],"eyes_closed":[235,211,148,58],"mouth_smile":[385,211,93,38],"mouth_smirk":[480,211,79,38],"mouth_o":[561,211,35,29],"mouth_closed":[0,283,54,24]},"acc":[]},"melonzo":{"hU":46,"eyes":[152.1,140.8],"es":0.9,"mouth":[152.1,205.6],"ms":0.8,"wide":7.0,"r":{"body":[0,0,299,300],"eyes_surprised":[301,0,103,65],"eyes_neutral":[406,0,103,64],"mouth_wide":[511,0,78,59],"eyes_angry":[0,302,118,45],"mouth_smirk":[120,302,74,40],"eyes_closed":[196,302,103,38],"mouth_smile":[301,302,80,32],"mouth_o":[383,302,59,27],"mouth_closed":[444,302,68,18]},"acc":[]},"croissantino":{"hU":31,"eyes":[150.0,67.2],"es":1.0,"mouth":[150.0,99.4],"ms":0.75,"wide":4.5,"r":{"body":[0,0,300,161],"headphones":[302,0,105,90],"eyes_surprised":[409,0,69,46],"mouth_wide":[480,0,54,41],"eyes_neutral":[536,0,69,40],"eyes_angry":[0,163,69,34],"eyes_closed":[71,163,68,29],"mouth_smirk":[141,163,43,21],"mouth_smile":[186,163,49,18],"mouth_o":[237,163,35,15],"mouth_closed":[274,163,39,10]},"acc":[["headphones",150.0,24.6,0.95,0]]},"mattarello":{"hU":66,"eyes":[52.0,140.5],"es":1,"mouth":[52.0,170.4],"ms":1,"wide":4.1,"r":{"body":[0,0,104,300],"baton":[106,0,26,161],"eyes_surprised":[134,0,62,52],"eyes_neutral":[198,0,78,43],"eyes_angry":[278,0,71,43],"hand":[351,0,37,38],"mouth_wide":[390,0,23,27],"mouth_smirk":[415,0,33,21],"eyes_closed":[450,0,67,19],"mouth_o":[519,0,17,16],"mouth_smile":[538,0,32,15],"mouth_closed":[572,0,32,11]},"acc":[],"grip":138.1}};
+const SPR = {};
+for (const id in SPR_META){ const im = new Image(); im.decoding = "async"; im.src = "img/" + id + ".png"; SPR[id] = im; }
+const sprReady = id => SPR_META[id] && SPR[id] && SPR[id].complete && SPR[id].naturalWidth > 0;
+function sprPart(x, im, r, cx, cy, s = 1, sy = 1, rot = 0){
+  if (!r) return;
+  x.save(); x.translate(cx, cy); x.rotate(rot); x.scale(s, s*sy);
+  x.drawImage(im, r[0], r[1], r[2], r[3], -r[2]/2, -r[3]/2, r[2], r[3]);
+  x.restore();
+}
+function drawSprite(x, id, t, o, flip){
+  const M = SPR_META[id], im = SPR[id], b = M.r.body, s = M.hU / b[3];
+  const hurt = o.hurt > 0, sw = (o.swing || 0) > 0;
+  let ey = hurt ? "closed" : sw ? "angry" : "neutral";
+  if (!hurt && !sw && ((t + id.length*.37) % 3.4) < .13) ey = "closed";
+  const mo = hurt ? "o" : sw ? "wide" : o.moving ? "closed" : "smile";
+  x.save(); x.translate(0, 16); x.scale(flip*s, s); x.translate(-b[2]/2, -b[3]);
+  x.drawImage(im, b[0], b[1], b[2], b[3], 0, 0, b[2], b[3]);
+  sprPart(x, im, M.r["eyes_" + ey], M.eyes[0], M.eyes[1], M.es * 1.2);
+  sprPart(x, im, M.r["mouth_" + mo], M.mouth[0], M.mouth[1] + (mo === "wide" ? M.wide : 0), M.ms * 1.1);
+  for (const [n, ax, ay, sc, rot] of M.acc) sprPart(x, im, M.r[n], ax, ay, sc, 1, rot);
+  x.restore();
+}
+function drawSpriteChar(x, id, t, o, flip){
+  if (id === "lampadino"){
+    const glow = x.createRadialGradient(0,-14,4,0,-14,40); glow.addColorStop(0,"rgba(255,236,140,.45)"); glow.addColorStop(1,"rgba(255,236,140,0)");
+    x.fillStyle = glow; x.beginPath(); x.arc(0,-14,40,0,7); x.fill();
+  }
+  if (id === "gelatino"){ const w = 1 + Math.sin(t*9)*.05; x.save(); x.translate(0, 16); x.scale(w, 2-w); x.translate(0, -16); drawSprite(x, id, t, o, flip); x.restore(); return; }
+  if (id === "mattarello"){
+    const M = SPR_META.mattarello, im = SPR.mattarello, sw = Math.max(0, Math.min(1, o.swing || 0)), bs = 46 / M.r.baton[3];
+    drawSprite(x, id, t, o, flip);
+    x.strokeStyle = "#1c1311"; x.lineWidth = 2.2; x.lineCap = "round";
+    x.beginPath(); x.moveTo(-10*flip, -4); x.quadraticCurveTo(-18*flip, 2, -20*flip, 9); x.stroke();
+    x.beginPath(); x.moveTo(10*flip, -6); x.lineTo(17*flip, -4); x.stroke();
+    x.save(); x.translate(17*flip, -4);
+    x.rotate((sw > 0 ? -.45 + sw*2.25 : .32 + Math.sin(t*3)*.07) * flip);
+    x.scale(bs, bs); const r = M.r.baton; x.drawImage(im, r[0], r[1], r[2], r[3], -r[2]/2, -M.grip, r[2], r[3]);
+    x.restore();
+    const hr = M.r.hand; x.save(); x.translate(17*flip, -4); x.scale(.075, .075); x.drawImage(im, hr[0], hr[1], hr[2], hr[3], -hr[2]/2, -hr[3]/2, hr[2], hr[3]); x.restore();
+    return;
+  }
+  drawSprite(x, id, t, o, flip);
 }
 
 /* ---------- Drawing: items ---------- */
@@ -1837,7 +1893,7 @@ function render(){
 
   for (const z of zones){
     const k = Math.min(1, z.life/Math.min(1, z.max)) ;
-    ctx.fillStyle = "#f4efe6";
+    ctx.fillStyle = z.fire ? (Math.sin(time*20) > 0 ? "#ff7a2f" : "#ffb02e") : "#f4efe6";
     for (let i=0;i<8;i++){
       const a = i/8*TAU + time*.6;
       ctx.globalAlpha = .16*k; ctx.beginPath(); ctx.arc(z.x+Math.cos(a)*z.r*.5, z.y+Math.sin(a)*z.r*.35, z.r*.45, 0, 7); ctx.fill();
